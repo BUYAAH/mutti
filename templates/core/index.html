@@ -1,0 +1,417 @@
+{% extends "main.html" %}
+{% load static %}
+
+{% block title %}Helle Aaen Keramik{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Hero ── */
+    .hero {
+        min-height: 100vh;
+        background-image: url("{% static 'img/helle_vf21b.jpg' %}");
+        background-size: cover;
+        background-position: center;
+        background-attachment: fixed;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 12vh;
+        position: relative;
+    }
+
+    .hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 1;
+        text-align: center;
+        color: #fff;
+    }
+
+    .hero-content h1 {
+        font-size: clamp(2.2rem, 6vw, 4rem);
+        font-weight: 300;
+        letter-spacing: 0.08em;
+        margin-bottom: 0.6rem;
+    }
+
+    .hero-divider {
+        width: 2.5rem;
+        border: none;
+        border-top: 1px solid rgba(255,255,255,0.55);
+        margin: 0.9rem auto;
+    }
+
+    .hero-content p {
+        font-size: clamp(0.85rem, 2vw, 1.05rem);
+        font-weight: 300;
+        letter-spacing: 0.28em;
+        text-transform: uppercase;
+        opacity: 0.85;
+        margin: 0;
+    }
+
+    /* ── Om Helle ── */
+    .om-helle-img {
+        width: 100%;
+        height: 100%;
+        min-height: 480px;
+        object-fit: cover;
+        object-position: top;
+    }
+
+    .om-helle-text {
+        font-size: 1.05rem;
+        line-height: 1.9;
+        color: #444;
+    }
+
+    /* ── Filter tabs ── */
+    .filter-tabs { gap: 0.4rem; }
+
+    .filter-tabs .nav-link {
+        color: #555;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        border: 1px solid #ccc;
+        border-radius: 0;
+        padding: 0.45rem 1.1rem;
+        background: #fff;
+        transition: color 0.2s, background 0.2s, border-color 0.2s;
+    }
+
+    .filter-tabs .nav-link:hover { color: #2c2c2c; border-color: var(--clay); }
+
+    .filter-tabs .nav-link.active {
+        color: #fff;
+        background: var(--clay);
+        border-color: var(--clay);
+        font-weight: 500;
+    }
+
+    /* ── Masonry ── */
+    .masonry-grid { columns: 1; column-gap: 1.25rem; }
+    @media (min-width: 576px)  { .masonry-grid { columns: 2; } }
+    @media (min-width: 1200px) { .masonry-grid { columns: 4; } }
+
+    .item-col { break-inside: avoid; margin-bottom: 1.25rem; }
+    .item-col.hidden { display: none; }
+
+    /* ── Items grid ── */
+    .item-card {
+        background: #fff;
+        padding: 0.6rem;
+        box-shadow:
+            0 3px 8px rgba(90, 50, 20, 0.18),
+            0 10px 36px rgba(90, 50, 20, 0.22);
+        transition: box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .item-card:hover {
+        box-shadow:
+            0 4px 12px rgba(90, 50, 20, 0.22),
+            0 16px 44px rgba(90, 50, 20, 0.28);
+        transform: translateY(-3px);
+    }
+
+    .item-card img {
+        width: 100%;
+        display: block;
+        filter: sepia(6%) saturate(1.15) contrast(1.04);
+        transition: transform 0.45s ease;
+    }
+
+    .item-card:hover img {
+        transform: scale(1.04);
+    }
+
+    .item-card .card-img-wrap {
+        overflow: hidden;
+        position: relative;
+    }
+
+    .item-card .img-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(20, 12, 6, 0.62) 0%, transparent 50%);
+        display: flex;
+        align-items: flex-end;
+        padding: 0.75rem;
+        pointer-events: none;
+    }
+
+    .item-card .img-overlay span {
+        color: #fff;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .item-card .sold-badge {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        background: rgba(44, 44, 44, 0.75);
+        color: #fff;
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        padding: 0.2rem 0.6rem;
+        text-transform: uppercase;
+    }
+
+    .item-card .price-badge {
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        background: rgba(250, 247, 244, 0.88);
+        color: #2c2c2c;
+        font-size: 0.72rem;
+        letter-spacing: 0.05em;
+        padding: 0.2rem 0.55rem;
+        z-index: 1;
+    }
+
+    .item-card .price-badge.sold {
+        text-decoration: line-through;
+        opacity: 0.65;
+    }
+
+    .section-heading {
+        font-size: 0.75rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--clay);
+    }
+
+    .divider {
+        border: none;
+        border-top: 1px solid var(--clay-light);
+    }
+</style>
+{% endblock %}
+
+{% block navbar_links %}
+<li class="nav-item"><a class="nav-link" href="#top">Top</a></li>
+<li class="nav-item"><a class="nav-link" href="#galleri">Galleri</a></li>
+<li class="nav-item"><a class="nav-link" href="#kunstneren">Kunstneren</a></li>
+<li class="nav-item"><a class="nav-link" href="#mennesket">Mennesket</a></li>
+<li class="nav-item"><a class="nav-link" href="#kontakt">Kontakt</a></li>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section id="top" class="hero">
+    <div class="hero-content" data-aos="fade-up" data-aos-delay="200">
+        <h1>Helle Aaen</h1>
+        <hr class="hero-divider">
+        <p>Keramik med sjæl</p>
+    </div>
+</section>
+
+<!-- Galleri -->
+<section id="galleri" style="padding-top: 4rem; padding-bottom: 5rem; background-color: #f0e8df;">
+    <div class="container">
+        <p class="section-heading text-center mb-2" data-aos="fade-up">Keramik</p>
+        <h2 class="text-center fw-light mb-4" data-aos="fade-up" data-aos-delay="100">Galleri</h2>
+
+        {% if categories %}
+        <ul class="nav filter-tabs justify-content-center mb-5" data-aos="fade-up">
+            <li class="nav-item">
+                <button class="nav-link" data-filter="all">Alle</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" data-filter="nyeste">Nyeste</button>
+            </li>
+            {% for cat in categories %}
+            <li class="nav-item">
+                <button class="nav-link" data-filter="{{ cat.slug }}">{{ cat.name }}</button>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        {% if items %}
+        <div class="masonry-grid">
+            {% for item in items %}
+            <div class="item-col"
+                 data-category="{{ item.category.slug|default:'ingen' }}"
+                 {% if forloop.counter <= 4 %}data-newest="true"{% endif %}
+                 data-aos="fade-up">
+                <div class="item-card">
+                    <div class="card-img-wrap">
+                        <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                        <div class="img-overlay">
+                            <span>{{ item.title }}</span>
+                        </div>
+                        {% if item.is_sold %}
+                        <span class="sold-badge">Solgt</span>
+                        {% endif %}
+                        <span class="price-badge {% if item.is_sold %}sold{% endif %}">
+                            {{ item.price|floatformat:0 }} kr.
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <p class="text-center text-muted fst-italic">Ingen værker endnu — kom tilbage snart.</p>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Kunstneren -->
+<section id="kunstneren" style="padding-top: 5rem; padding-bottom: 5rem; background-color: var(--off-white);">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <!-- Billede -->
+            <div class="col-lg-6 order-2 order-lg-1" data-aos="fade-up">
+                <img
+                    src="{% static 'img/helle_værksted.jpg' %}"
+                    alt="Helle Aaen i værkstedet"
+                    class="om-helle-img"
+                >
+            </div>
+
+            <!-- Tekst -->
+            <div class="col-lg-6 order-1 order-lg-2" data-aos="fade-up" data-aos-delay="150">
+                <p class="section-heading mb-3">Kunstneren</p>
+                <h2 class="fw-light mb-4" style="font-size: clamp(1.6rem, 3vw, 2.4rem);">Helle Aaen</h2>
+                <p class="section-heading mb-3" style="font-size: 0.7rem;">Når kreativitet og passion forenes</p>
+                <p class="om-helle-text">
+                    Hvad der startede som en sjov indskydelse, blev hurtigt til en passioneret hobby.
+                </p>
+                <p class="om-helle-text fst-italic">
+                    "Jeg har altid haft mange skøre og sjove tanker, men det var først da jeg for alvor dykkede ned i keramikken, at jeg fandt et redskab der kunne udtrykke disse idéer. Mine omgivelser har taget fantastisk godt imod mit lille projekt, og jeg blev meget overrasket og beæret over at så mange mennesker ser en værdi i det jeg skaber."
+                </p>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Mennesket -->
+<section id="mennesket" style="padding-top: 5rem; padding-bottom: 5rem; background-color: #f0e8df;">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <!-- Tekst -->
+            <div class="col-lg-6" data-aos="fade-up">
+                <p class="section-heading mb-3">Mennesket</p>
+                <h2 class="fw-light mb-4" style="font-size: clamp(1.6rem, 3vw, 2.4rem);">Bag værkerne</h2>
+                <p class="om-helle-text">
+                    Helle har altid haft kort fra idé til handling. Manden Mogens nåede knapt at se sig om, før stuen var rearrangeret til keramikstudio med instrumenter, ler og kemi i alle kroge.
+                </p>
+                <p class="om-helle-text">
+                    Siden er studiet rykket ud i kolonihaven, hvor Mogens har bygget et flot atelier — og som tak har han fået den ærefulde opgave at holde øje med ovnen og dens 1200°C.
+                </p>
+                <p class="om-helle-text">
+                    Når ovnen hviler, finder man dem gerne i sydens varme. Rejserne giver ny inspiration — og nye idéer til leret derhjemme.
+                </p>
+            </div>
+
+            <!-- Billede -->
+            <div class="col-lg-6" data-aos="fade-up" data-aos-delay="150">
+                <img
+                    src="{% static 'img/helle_frankrig.jpg' %}"
+                    alt="Helle og Mogens i Frankrig"
+                    class="om-helle-img"
+                >
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- Kontakt -->
+<section id="kontakt" style="padding-top: 5rem; padding-bottom: 5rem; background-color: var(--off-white);">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 text-center" data-aos="fade-up">
+                <p class="section-heading mb-3">Kontakt</p>
+                <h2 class="fw-light mb-4" style="font-size: clamp(1.6rem, 3vw, 2.2rem);">Har du forelsket dig i et stykke?</h2>
+                <p class="om-helle-text">
+                    Er du faldet for et af Helles stykker, eller ønsker du noget lignende, er du meget velkommen til at række ud.
+                </p>
+                <p class="om-helle-text">
+                    Helle laver også unikke værker efter dit ønske — fortæl hende hvad du drømmer om.
+                </p>
+                <hr style="border: none; border-top: 1px solid var(--clay-light); width: 3rem; margin: 2rem auto;">
+                <a href="tel:+4500000000"
+                   style="font-size: 1.15rem; letter-spacing: 0.06em; color: #2c2c2c; text-decoration: none;">
+                    +45 00 00 00 00
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // ── Intersection Observer: active nav link ──
+    (function () {
+        var sections = document.querySelectorAll('section[id]');
+        var navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(function (link) {
+                        link.classList.remove('nav-active');
+                        if (link.getAttribute('href') === '#' + entry.target.id) {
+                            link.classList.add('nav-active');
+                        }
+                    });
+                }
+            });
+        }, {
+            rootMargin: '-40% 0px -55% 0px'
+        });
+
+        sections.forEach(function (section) {
+            observer.observe(section);
+        });
+    })();
+</script>
+
+<script>
+    (function () {
+        var STORAGE_KEY = 'ha_galleri_filter';
+
+        function applyFilter(filter) {
+            document.querySelectorAll('.filter-tabs .nav-link').forEach(function (b) {
+                b.classList.toggle('active', b.dataset.filter === filter);
+            });
+            document.querySelectorAll('.item-col').forEach(function (col) {
+                var show = filter === 'all'
+                    || col.dataset.category === filter
+                    || (filter === 'nyeste' && col.dataset.newest === 'true');
+                col.classList.toggle('hidden', !show);
+            });
+        }
+
+        // Restore saved filter, fall back to 'nyeste'
+        var saved = localStorage.getItem(STORAGE_KEY) || 'nyeste';
+        applyFilter(saved);
+
+        document.querySelectorAll('.filter-tabs .nav-link').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var filter = this.dataset.filter;
+                localStorage.setItem(STORAGE_KEY, filter);
+                applyFilter(filter);
+            });
+        });
+    })();
+</script>
+{% endblock %}

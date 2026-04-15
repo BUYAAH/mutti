@@ -1,0 +1,241 @@
+{% extends "main.html" %}
+{% load static %}
+
+{% block title %}Galleri — Helle Aaen Keramik{% endblock %}
+{% block navbar_class %}navbar-solid{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* ── Page header ── */
+    .page-header {
+        padding: 10rem 0 3rem;
+        text-align: center;
+        background-color: var(--off-white);
+    }
+
+    .page-header h1 {
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 300;
+        letter-spacing: 0.06em;
+    }
+
+    .section-heading {
+        font-size: 0.75rem;
+        letter-spacing: 0.25em;
+        text-transform: uppercase;
+        color: var(--clay);
+    }
+
+    /* ── Category tabs ── */
+    .filter-tabs {
+        gap: 0.4rem;
+    }
+
+    .filter-tabs .nav-link {
+        color: #555;
+        font-size: 0.78rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        border: 1px solid #ccc;
+        border-radius: 0;
+        padding: 0.45rem 1.1rem;
+        background: #fff;
+        transition: color 0.2s, background 0.2s, border-color 0.2s;
+    }
+
+    .filter-tabs .nav-link:hover {
+        color: #2c2c2c;
+        border-color: var(--clay);
+        background: #fff;
+    }
+
+    .filter-tabs .nav-link.active {
+        color: #fff;
+        background: var(--clay);
+        border-color: var(--clay);
+        font-weight: 500;
+    }
+
+    /* ── Masonry grid ── */
+    .masonry-grid {
+        columns: 2;
+        column-gap: 1.25rem;
+    }
+
+    @media (min-width: 768px) {
+        .masonry-grid { columns: 3; }
+    }
+
+    @media (min-width: 1200px) {
+        .masonry-grid { columns: 4; }
+    }
+
+    /* ── Item cards ── */
+    .item-col {
+        break-inside: avoid;
+        margin-bottom: 1.25rem;
+    }
+
+    .item-col.hidden {
+        display: none;
+    }
+
+    .item-card {
+        background: #fff;
+        padding: 0.6rem;
+        box-shadow: 0 6px 28px rgba(90, 50, 20, 0.09);
+        transition: box-shadow 0.35s ease, transform 0.35s ease;
+    }
+
+    .item-card:hover {
+        box-shadow: 0 12px 40px rgba(90, 50, 20, 0.16);
+        transform: translateY(-3px);
+    }
+
+    .item-card .card-img-wrap {
+        overflow: hidden;
+        position: relative;
+    }
+
+    .item-card img {
+        width: 100%;
+        display: block;
+        filter: sepia(6%) saturate(1.15) contrast(1.04);
+        transition: transform 0.45s ease;
+    }
+
+    .item-card:hover img {
+        transform: scale(1.04);
+    }
+
+    /* Title overlay — always visible */
+    .item-card .img-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(20, 12, 6, 0.62) 0%, transparent 50%);
+        display: flex;
+        align-items: flex-end;
+        padding: 0.75rem;
+        pointer-events: none;
+    }
+
+    .item-card .img-overlay span {
+        color: #fff;
+        font-size: 0.8rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        line-height: 1.3;
+    }
+
+    .item-card .sold-badge {
+        position: absolute;
+        top: 0.5rem;
+        left: 0.5rem;
+        background: rgba(44, 44, 44, 0.72);
+        color: #fff;
+        font-size: 0.68rem;
+        letter-spacing: 0.1em;
+        padding: 0.2rem 0.55rem;
+        text-transform: uppercase;
+        z-index: 1;
+    }
+
+    .item-meta {
+        padding: 0.5rem 0.25rem 0.2rem;
+    }
+
+    .item-meta .item-price {
+        font-size: 0.78rem;
+        color: #aaa;
+        margin: 0.1rem 0 0;
+        letter-spacing: 0.04em;
+    }
+
+    .item-meta .item-price.sold {
+        text-decoration: line-through;
+        opacity: 0.55;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Page header -->
+<header class="page-header">
+    <p class="section-heading mb-2" data-aos="fade-up">Keramik</p>
+    <h1 data-aos="fade-up" data-aos-delay="100">Galleri</h1>
+</header>
+
+<section style="padding-bottom: 5rem;">
+    <div class="container">
+
+        <!-- Category tabs -->
+        {% if categories %}
+        <ul class="nav filter-tabs justify-content-center mb-5" data-aos="fade-up">
+            <li class="nav-item">
+                <button class="nav-link active" data-filter="all">Alle</button>
+            </li>
+            {% for cat in categories %}
+            <li class="nav-item">
+                <button class="nav-link" data-filter="{{ cat.slug }}">{{ cat.name }}</button>
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <!-- Masonry grid -->
+        {% if items %}
+        <div class="masonry-grid" id="items-grid">
+            {% for item in items %}
+            <div class="item-col" data-category="{{ item.category.slug|default:'ingen' }}" data-aos="fade-up">
+                <div class="item-card">
+                    <div class="card-img-wrap">
+                        <img src="{{ item.image.url }}" alt="{{ item.title }}">
+                        <div class="img-overlay">
+                            <span>{{ item.title }}</span>
+                        </div>
+                        {% if item.is_sold %}
+                        <span class="sold-badge">Solgt</span>
+                        {% endif %}
+                    </div>
+                    <div class="item-meta">
+                        <p class="item-price {% if item.is_sold %}sold{% endif %}">
+                            {{ item.price|floatformat:0 }} kr.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <p class="text-center text-muted fst-italic py-5">Ingen værker endnu — kom tilbage snart.</p>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelectorAll('.filter-tabs .nav-link').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            document.querySelectorAll('.filter-tabs .nav-link').forEach(function (b) {
+                b.classList.remove('active');
+            });
+            this.classList.add('active');
+
+            var filter = this.dataset.filter;
+
+            document.querySelectorAll('.item-col').forEach(function (col) {
+                if (filter === 'all' || col.dataset.category === filter) {
+                    col.classList.remove('hidden');
+                } else {
+                    col.classList.add('hidden');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}
