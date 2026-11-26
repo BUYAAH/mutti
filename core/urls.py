@@ -6,6 +6,4 @@ app_name = 'core'
 
 urlpatterns = [
     path('', views.index, name='index'),
-    path('galleri/', views.galleri, name='galleri'),
-    path('kontakt/', views.kontakt, name='kontakt'),
 ]

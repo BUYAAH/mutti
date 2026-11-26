@@ -1,95 +1,137 @@
 <!DOCTYPE html>
-<html lang="da">
+{% load static %}<html lang="da">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Helle Aaen Keramik{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Keramik med et glimt i øjet. Unikke, håndlavede stykker af Helle Aaen — se værkerne, og få lavet dit eget.{% endblock %}">
+
+    <!-- Ikoner -->
+    <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="{% static 'img/apple-touch-icon.png' %}">
+    <meta name="theme-color" content="#fff8ec">
+
+    <!-- Forhåndsvisning når siden deles (Facebook, sms, Messenger m.fl.) -->
+    {% with base=request.scheme|add:"://"|add:request.get_host %}
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="da_DK">
+    <meta property="og:site_name" content="Helle Aaen Keramik">
+    <meta property="og:title" content="Helle Aaen Keramik">
+    <meta property="og:description" content="Keramik med et glimt i øjet. Unikke, håndlavede stykker — se værkerne, og få lavet dit eget.">
+    <meta property="og:url" content="{{ base }}{{ request.path }}">
+    <meta property="og:image" content="{{ base }}{% static 'img/del-billede.jpg' %}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    {% endwith %}
 
     <!-- Bootstrap 5 -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-    <!-- AOS -->
-    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <!-- Skrifttyper -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..800,100,1;1,9..144,400..800,100,1&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
-            --clay: #b07d5a;
-            --clay-light: #e8d5c4;
-            --off-white: #faf7f4;
-        }
-
-        body {
-            background-color: var(--off-white);
-            color: #2c2c2c;
-            font-family: 'Georgia', serif;
-        }
-
-        .navbar {
-            background: transparent;
-            position: fixed;
-            top: 0;
-            width: 100%;
-            z-index: 1000;
-            padding-top: 1.1rem;
-            padding-bottom: 1.1rem;
-            transition: background 0.8s ease, box-shadow 0.8s ease;
-        }
-
-        .navbar-scrolled {
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.04);
-        }
-
-        .navbar .navbar-brand {
-            color: #fff !important;
-            font-size: 1.05rem;
-            font-weight: 300;
-            letter-spacing: 0.18em;
-            text-transform: uppercase;
-        }
-
-        .navbar .nav-link {
-            color: #fff !important;
-            letter-spacing: 0.12em;
-            font-size: 0.78rem;
-            text-transform: uppercase;
-        }
-
-        .navbar .nav-link:hover,
-        .navbar .nav-link.nav-active {
-            color: var(--clay-light) !important;
-        }
-
-        .navbar .nav-link.nav-active {
-            border-bottom: 1px solid var(--clay-light);
-        }
-
-        /* Non-hero pages: solid navbar */
-        .navbar-solid {
-            background: #2c2c2c;
-        }
-
-        /* Solid when scrolled past hero */
-        .navbar-scrolled {
-            background: rgba(28, 18, 10, 0.82);
-        }
-
-        /* Mobile: collapsed menu needs a solid background */
-        .navbar-collapse.show,
-        .navbar-collapse.collapsing {
-            background: rgba(30, 20, 12, 0.95);
-            padding: 0.5rem 1rem 1rem;
-            margin-top: 0.5rem;
+            /* Glasurfarver */
+            --cream: #fff8ec;
+            --ink: #22303c;
+            --turq: #3fb6c6;
+            --sun: #f6cd2e;
+            --coral: #f0795a;
+            --leaf: #8cc46a;
+            --plum: #8e2f3f;
         }
 
         html {
             scroll-behavior: smooth;
-            scroll-padding-top: 80px;
+            scroll-padding-top: 1rem;
         }
 
+        body {
+            background-color: var(--cream);
+            color: var(--ink);
+            font-family: 'Nunito', system-ui, sans-serif;
+            font-size: 1.05rem;
+            line-height: 1.65;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 700;
+            line-height: 1.05;
+            text-wrap: balance;
+        }
+
+        .container { max-width: 1120px; }
+
+        a:focus-visible,
+        button:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid var(--plum);
+            outline-offset: 3px;
+        }
+
+        /* ── Navigation ── */
+        .navbar { padding-top: 1.1rem; padding-bottom: 1.1rem; }
+
+        .navbar .navbar-brand {
+            font-family: 'Fraunces', Georgia, serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: var(--ink);
+        }
+
+        .navbar .navbar-brand span { color: var(--plum); }
+
+        .navbar .nav-link {
+            color: var(--ink);
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 0.5rem 0.9rem !important;
+            border-radius: 999px;
+        }
+
+        .navbar .nav-link:hover,
+        .navbar .nav-link:focus { background: var(--sun); color: var(--ink); }
+
+        .navbar-toggler:focus { box-shadow: none; }
+
+        /* ── Knapper ── */
+        .ha-btn {
+            display: inline-block;
+            padding: 0.95rem 1.7rem;
+            background: var(--sun);
+            color: var(--ink);
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 999px;
+            border: 2.5px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .ha-btn:hover {
+            color: var(--ink);
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 var(--ink);
+        }
+
+        .ha-btn.alt { background: var(--cream); }
+
+        /* ── Footer ── */
         footer {
-            background-color: #2c2c2c;
-            color: #aaa;
-            font-size: 0.85rem;
+            background-color: var(--leaf);
+            color: var(--ink);
+            font-size: 0.9rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { transition: none !important; }
         }
     </style>
 
@@ -97,20 +139,19 @@
 </head>
 <body>
 
-    <nav class="navbar navbar-expand-lg {% block navbar_class %}{% endblock %}">
+    <nav class="navbar navbar-expand-md">
         <div class="container">
-            <a class="navbar-brand fw-light tracking-wide" href="{% url 'core:index' %}">Helle Aaen Keramik</a>
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+            <a class="navbar-brand" href="{% url 'core:index' %}">Helle Aaen <span>keramik</span></a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+                    aria-controls="nav" aria-expanded="false" aria-label="Åbn menu">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="nav">
                 <ul class="navbar-nav ms-auto">
-                    {% block navbar_links %}
-                    <li class="nav-item"><a class="nav-link" href="/#top">Forside</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/#galleri">Galleri</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/#kunstneren">Kunstneren</a></li>
-                    <li class="nav-item"><a class="nav-link" href="/#kontakt">Kontakt</a></li>
-                    {% endblock %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'core:index' %}#galleri">Værker</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'core:index' %}#bestil">Bestil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'core:index' %}#om">Om Helle</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'core:index' %}#kontakt">Kontakt</a></li>
                 </ul>
             </div>
         </div>
@@ -118,38 +159,12 @@
 
     {% block content %}{% endblock %}
 
-    <footer class="py-4 mt-5 text-center">
-        <p class="mb-0">&copy; Buyaah ApS</p>
+    <footer class="py-4 text-center">
+        <p class="mb-0">&copy; {% now "Y" %} Helle Aaen &middot; Hjemmeside af Buyaah ApS</p>
     </footer>
 
     <!-- Bootstrap 5 -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-
-    <!-- AOS -->
-    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
-    <script>AOS.init({ duration: 800, once: true });</script>
-
-    <script>
-        (function () {
-            var navbar = document.querySelector('.navbar');
-            if (!navbar || navbar.classList.contains('navbar-solid')) return;
-
-            var ticking = false;
-
-            function update() {
-                var scrolled = window.scrollY > 10;
-                navbar.classList.toggle('navbar-scrolled', scrolled);
-                ticking = false;
-            }
-
-            window.addEventListener('scroll', function () {
-                if (!ticking) {
-                    requestAnimationFrame(update);
-                    ticking = true;
-                }
-            }, { passive: true });
-        })();
-    </script>
 
     {% block extra_js %}{% endblock %}
 </body>

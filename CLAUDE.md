@@ -12,52 +12,65 @@ Present Helle Aaen as a ceramic artist and showcase her creations. She should be
 
 Danish throughout — all user-facing text, templates, and admin labels.
 
-## Site structure (multi-page)
+## Site structure (one-pager)
 
-| Page | URL | App | Description |
-|------|-----|-----|-------------|
-| Forside | `/` | core | Artist presentation — photo, short bio, welcome text |
-| Galleri | `/galleri/` | core | Grid of ceramic items, filterable by category |
-| Kontakt | `/kontakt/` | core | Phone number and email address only — no contact form |
+Everything lives on the front page (`/`, `core.views.index`, `templates/core/index.html`). The menu links to anchors:
+
+| Section | Anchor | Description |
+|---------|--------|-------------|
+| Hero | (top) | Tagline and the featured item (the one marked "Vis på forsiden", otherwise the newest) |
+| Værker | `#galleri` | Grid of items, filterable by category. Clicking an item opens a large view with a "Spørg til dette stykke" mail button |
+| Bestil | `#bestil` | How commissions work, in three steps |
+| Om Helle | `#om` | Quote, bio and photos |
+| Kontakt | `#kontakt` | Phone, mail, Instagram — no contact form |
+
+There are no separate gallery or contact pages.
 
 ## Apps
 
-- **core** — forside, galleri og kontakt views, base templates, ceramic item and category models
+- **core** — front page view, base templates, item, category and site settings models
 - **accounts** — custom user (CustomUser extends AbstractUser)
 
 No additional apps. Keep everything in core rather than creating a gallery app.
 
-## Ceramic item model (gallery app)
+## Item model (`core.Item`, shown as "Værk" in admin)
 
 | Field | Type | Notes |
 |-------|------|-------|
 | title | CharField | Name of the piece |
-| note | TextField | Description / inspiration text |
-| price | DecimalField | Indicative price in DKK |
-| image | ImageField | One image per item |
-| category | ForeignKey → Category | Grouping (e.g. skåle, vaser, figurer) |
+| price | DecimalField | Indicative price in whole DKK (no decimals) |
+| image | ImageField | One image per item. New uploads are auto-rotated, resized to max 1600 px and saved as JPEG in `Item.save()` |
+| category | ForeignKey → Category | Grouping (e.g. fade, dyr, pynt) |
 | is_sold | BooleanField | Sold items remain visible, marked "Solgt" |
+| is_featured | BooleanField | Hero image on the front page. Only one at a time (enforced in `save()`) |
+| is_hidden | BooleanField | Hides the item from the site without deleting it |
 | created_at | DateTimeField | auto_now_add |
 
 ## Category model
 
-| Field | Type |
-|-------|------|
-| name | CharField |
-| slug | SlugField |
+| Field | Type | Notes |
+|-------|------|-------|
+| name | CharField | |
+| slug | SlugField | Generated from the name, hidden in admin |
+
+## Site settings (`core.SiteSettings`, "Indstillinger" in admin)
+
+A single row (pk=1) with phone, email, Instagram URL, a line shown under the contact details, and the quote and bio text for "Om Helle". Available in all templates as `site` via `core.context_processors.site_settings`.
 
 ## Auth / admin
 
-- Helle logs in via `/admin/` to add, edit, and delete her items
+- Helle logs in via `/admin/` to add, edit, hide and delete her items and edit the site settings
 - CustomUser is already set up in the accounts app
-- Only one user needed (Helle herself)
+- Helle's user should be staff (not superuser) and in the group **Keramiker**, which is created automatically after `migrate` (see `core/apps.py`) and only grants access to Værker, Kategorier and Indstillinger
+- She is not technical: keep admin labels and help texts in plain Danish, and hide anything she does not need
 
 ## Style
 
-- Minimalist and warm — think natural clay tones, generous whitespace
-- Bootstrap 5 as CSS foundation
+- Colourful and playful, matching the ceramics — glaze colours (cream, sun yellow, turquoise, coral, leaf green, plum) defined as CSS variables in `templates/main.html`
+- Chunky ink outlines, rounded shapes, slightly tilted cards, wavy section dividers (`templates/core/_wave.html`)
+- Bootstrap 5 as CSS foundation (grid, navbar); custom classes for the rest
 - No heavy JavaScript frameworks
-- Fonts: consider a clean serif for headings (e.g. Google Fonts)
+- Fonts: Fraunces for headings, Nunito for body text (Google Fonts)
 
 ## Migrations
 

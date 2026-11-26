@@ -16,7 +16,15 @@ SECRET_KEY = os.environ['SECRET_KEY']
 
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '').split(',')
+def env_list(name, default=''):
+    """Kommasepareret miljøvariabel → liste uden tomme elementer og mellemrum."""
+    return [item.strip() for item in os.getenv(name, default).split(',') if item.strip()]
+
+
+ALLOWED_HOSTS = env_list('ALLOWED_HOSTS')
+
+# Påkrævet for login i /admin/ over HTTPS, fx https://www.helleaaen.dk
+CSRF_TRUSTED_ORIGINS = env_list('CSRF_TRUSTED_ORIGINS')
 
 
 # Application definition
@@ -57,6 +65,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'core.context_processors.site_settings',
             ],
         },
     },
@@ -120,9 +129,11 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Security — only active in production (DEBUG=False)
 if not DEBUG:
-    SECURE_SSL_REDIRECT = True
+    # På PythonAnywhere håndteres HTTP→HTTPS bedst med "Force HTTPS" i Web-fanen.
+    # Sæt SECURE_SSL_REDIRECT=True i .env kun hvis hosten ikke selv gør det.
+    SECURE_SSL_REDIRECT = os.getenv('SECURE_SSL_REDIRECT', 'False') == 'True'
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-    SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'

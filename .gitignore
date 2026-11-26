@@ -24,6 +24,7 @@ static_collected/
 # Environment variables
 .env
 .env.*
+!.env.example
 
 # IDE
 .vscode/
